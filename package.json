@@ -1,0 +1,34 @@
+{
+  "name": "pricehub-lucre-360",
+  "version": "2.1.0",
+  "description": "Sistema de gestão de insumos e precificação integrado com Supabase",
+  "type": "module",
+  "main": "src/pricehub_db.js",
+  "scripts": {
+    "dev": "npx serve .",
+    "test": "echo \"Sistema de testes em desenvolvimento\" && exit 0"
+  },
+  "keywords": [
+    "pricehub",
+    "precificacao",
+    "insumos",
+    "supabase",
+    "gestao"
+  ],
+  "author": "inovacaoentalhe",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0"
+  },
+  "devDependencies": {
+    "serve": "^14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/inovacaoentalhe/Saas-Abacus.git"
+  },
+  "bugs": {
+    "url": "https://github.com/inovacaoentalhe/Saas-Abacus/issues"
+  },
+  "homepage": "https://github.com/inovacaoentalhe/Saas-Abacus#readme"
+}

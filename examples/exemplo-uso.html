@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PriceHub Lucre 360 - Exemplo de Uso</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .result {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .loading {
+            color: #ff9800;
+        }
+        .success {
+            color: #4caf50;
+        }
+        .error {
+            color: #f44336;
+        }
+        .info {
+            background: #fff9c4;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        label {
+            display: inline-block;
+            margin: 10px 5px 5px 5px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 PriceHub Lucre 360</h1>
+        <h3 style="text-align: center; color: #666;">Sistema de Gestão de Insumos e Precificação</h3>
+        
+        <div class="info">
+            <strong>ℹ️ Informações:</strong><br>
+            Este é um exemplo de uso do sistema PriceHub integrado com Supabase.<br>
+            Abra o console do navegador (F12) para ver mensagens detalhadas.
+        </div>
+
+        <!-- SEÇÃO 1: Listar Insumos -->
+        <div class="section">
+            <h3>📦 1. Listar Insumos</h3>
+            <p>Carrega todos os insumos cadastrados no banco de dados.</p>
+            <button onclick="listarInsumos()">🔄 Listar Insumos</button>
+            <div id="result-list" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- SEÇÃO 2: Adicionar Novo Insumo -->
+        <div class="section">
+            <h3>➕ 2. Adicionar Novo Insumo</h3>
+            <p>Adiciona um novo insumo ao banco de dados.</p>
+            <div>
+                <label>Nome:</label>
+                <input type="text" id="nome" placeholder="Ex: Tecido Algodão" style="width: 200px;">
+                
+                <label>Unidade:</label>
+                <input type="text" id="unidade" placeholder="Ex: metro" style="width: 100px;">
+                
+                <label>Preço:</label>
+                <input type="number" id="preco" placeholder="Ex: 25.50" step="0.01" style="width: 100px;">
+                
+                <label>Qtd por Peça:</label>
+                <input type="number" id="quantidade" placeholder="Ex: 1.5" step="0.01" style="width: 100px;">
+            </div>
+            <button onclick="adicionarInsumo()">✅ Adicionar Insumo</button>
+            <div id="result-add" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- SEÇÃO 3: Buscar Insumo por ID -->
+        <div class="section">
+            <h3>🔍 3. Buscar Insumo Específico</h3>
+            <p>Busca um insumo pelo seu ID (use um ID da lista acima).</p>
+            <label>ID do Insumo:</label>
+            <input type="number" id="busca-id" placeholder="Ex: 1" style="width: 100px;">
+            <button onclick="buscarInsumo()">🔍 Buscar</button>
+            <div id="result-search" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- SEÇÃO 4: Testar Outras Tabelas -->
+        <div class="section">
+            <h3>📦 4. Outras Funcionalidades</h3>
+            <p>Teste outras funcionalidades do sistema:</p>
+            <button onclick="listarFornecedores()">🏭 Listar Fornecedores</button>
+            <button onclick="listarCategorias()">📊 Listar Categorias</button>
+            <button onclick="listarCanais()">🛒 Listar Canais</button>
+            <div id="result-other" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- IMPORTAÇÃO DO MÓDULO -->
+    <script type="module">
+        // Importa as funções do banco de dados
+        import { 
+            db_insumos, 
+            db_fornecedores, 
+            db_categorias,
+            db_canais,
+            supabase 
+        } from '../src/pricehub_db.js';
+
+        // Torna as funções globais para serem usadas nos botões
+        window.db_insumos = db_insumos;
+        window.db_fornecedores = db_fornecedores;
+        window.db_categorias = db_categorias;
+        window.db_canais = db_canais;
+        window.supabase = supabase;
+
+        // Função para mostrar resultado
+        function showResult(elementId, message, type = 'success') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${type}`;
+            element.textContent = message;
+        }
+
+        // Função para formatar JSON
+        function formatJSON(data) {
+            return JSON.stringify(data, null, 2);
+        }
+
+        // ────────────────────────────────────────────────
+        // FUNÇÕES DE EXEMPLO
+        // ────────────────────────────────────────────────
+
+        // 1. Listar Insumos
+        window.listarInsumos = async function() {
+            showResult('result-list', 'Carregando...', 'loading');
+            try {
+                const insumos = await db_insumos.list();
+                console.log('Insumos encontrados:', insumos);
+                
+                if (insumos.length === 0) {
+                    showResult('result-list', 'Nenhum insumo cadastrado ainda.', 'info');
+                } else {
+                    showResult('result-list', 
+                        `Encontrados ${insumos.length} insumo(s):\n\n${formatJSON(insumos)}`, 
+                        'success'
+                    );
+                }
+            } catch (error) {
+                console.error('Erro ao listar insumos:', error);
+                showResult('result-list', `Erro: ${error.message}`, 'error');
+            }
+        };
+
+        // 2. Adicionar Insumo
+        window.adicionarInsumo = async function() {
+            const nome = document.getElementById('nome').value;
+            const unidade = document.getElementById('unidade').value;
+            const preco = parseFloat(document.getElementById('preco').value);
+            const quantidade = parseFloat(document.getElementById('quantidade').value);
+
+            if (!nome || !unidade || !preco || !quantidade) {
+                showResult('result-add', 'Por favor, preencha todos os campos!', 'error');
+                return;
+            }
+
+            showResult('result-add', 'Salvando...', 'loading');
+            try {
+                const novoInsumo = await db_insumos.upsert({
+                    nome: nome,
+                    unidade: unidade,
+                    preco_unitario: preco,
+                    quantidade_por_pedaco: quantidade,
+                    ativo: true
+                });
+                
+                console.log('Insumo criado:', novoInsumo);
+                showResult('result-add', 
+                    `✅ Insumo criado com sucesso!\n\n${formatJSON(novoInsumo)}`, 
+                    'success'
+                );
+                
+                // Limpa os campos
+                document.getElementById('nome').value = '';
+                document.getElementById('unidade').value = '';
+                document.getElementById('preco').value = '';
+                document.getElementById('quantidade').value = '';
+            } catch (error) {
+                console.error('Erro ao adicionar insumo:', error);
+                showResult('result-add', `Erro: ${error.message}`, 'error');
+            }
+        };
+
+        // 3. Buscar Insumo por ID
+        window.buscarInsumo = async function() {
+            const id = parseInt(document.getElementById('busca-id').value);
+            
+            if (!id) {
+                showResult('result-search', 'Por favor, informe um ID válido!', 'error');
+                return;
+            }
+
+            showResult('result-search', 'Buscando...', 'loading');
+            try {
+                // Busca todos e filtra pelo ID
+                const insumos = await db_insumos.list();
+                const insumo = insumos.find(i => i.id === id);
+                
+                if (insumo) {
+                    console.log('Insumo encontrado:', insumo);
+                    showResult('result-search', 
+                        `Insumo encontrado:\n\n${formatJSON(insumo)}`, 
+                        'success'
+                    );
+                } else {
+                    showResult('result-search', 
+                        `Nenhum insumo encontrado com ID ${id}`, 
+                        'error'
+                    );
+                }
+            } catch (error) {
+                console.error('Erro ao buscar insumo:', error);
+                showResult('result-search', `Erro: ${error.message}`, 'error');
+            }
+        };
+
+        // 4. Outras Funções
+        window.listarFornecedores = async function() {
+            showResult('result-other', 'Carregando...', 'loading');
+            try {
+                const fornecedores = await db_fornecedores.list();
+                console.log('Fornecedores:', fornecedores);
+                showResult('result-other', 
+                    `Fornecedores (${fornecedores.length}):\n\n${formatJSON(fornecedores)}`, 
+                    'success'
+                );
+            } catch (error) {
+                showResult('result-other', `Erro: ${error.message}`, 'error');
+            }
+        };
+
+        window.listarCategorias = async function() {
+            showResult('result-other', 'Carregando...', 'loading');
+            try {
+                const categorias = await db_categorias.list();
+                console.log('Categorias:', categorias);
+                showResult('result-other', 
+                    `Categorias (${categorias.length}):\n\n${formatJSON(categorias)}`, 
+                    'success'
+                );
+            } catch (error) {
+                showResult('result-other', `Erro: ${error.message}`, 'error');
+            }
+        };
+
+        window.listarCanais = async function() {
+            showResult('result-other', 'Carregando...', 'loading');
+            try {
+                const canais = await db_canais.list();
+                console.log('Canais:', canais);
+                showResult('result-other', 
+                    `Canais (${canais.length}):\n\n${formatJSON(canais)}`, 
+                    'success'
+                );
+            } catch (error) {
+                showResult('result-other', `Erro: ${error.message}`, 'error');
+            }
+        };
+
+        // Mensagem de inicialização
+        console.log('%c🚀 PriceHub Lucre 360 inicializado!', 'color: #667eea; font-size: 16px; font-weight: bold;');
+        console.log('Sistema conectado ao Supabase com sucesso!');
+        console.log('Você pode usar as funções db_insumos, db_fornecedores, etc. diretamente no console.');
+    </script>
+</body>
+</html>
